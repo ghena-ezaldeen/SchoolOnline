@@ -54,6 +54,22 @@ public class StudentRegistry {
         return studentMap.get(studentId);
     }
     
+    
+    /**
+     * Find a student by Email
+     */  
+public Student findStudentByEmail(String email) {
+
+    if (email == null || email.isEmpty()) {
+        return null;
+    }
+
+    return students.stream()
+            .filter(s -> s.getEmail().equals(email))
+            .findFirst()
+            .orElse(null);
+}
+
     /**
      * Find students by name (partial match)
      */
@@ -128,4 +144,97 @@ public class StudentRegistry {
         students.clear();
         studentMap.clear();
     }
+
+    public List<Student> findStudentsByAge(int age) {
+
+    return students.stream()
+            .filter(student -> student.getAge() == age)
+            .collect(Collectors.toList());
+}
+
+    public List<Student> findStudentsByGpaRange(
+        double min,
+        double max
+) {
+
+    return students.stream()
+            .filter(student ->
+                    student.getGpa() >= min &&
+                    student.getGpa() <= max)
+            .collect(Collectors.toList());
+}
+
+public List<Student> findStudentsByNamePrefix(String prefix) {
+
+    return students.stream()
+            .filter(student ->
+                    student.getName()
+                            .toLowerCase()
+                            .startsWith(prefix.toLowerCase()))
+            .collect(Collectors.toList());
+}
+
+public List<Student> findStudentsByMinimumCredits(int credits) {
+
+    return students.stream()
+            .filter(student ->
+                    student.getTotalCredits() >= credits)
+            .collect(Collectors.toList());
+}
+
+    public List<Student> getStudentsSortedByAge() {
+
+    return students.stream()
+            .sorted(Comparator.comparingInt(Student::getAge))
+            .collect(Collectors.toList());
+}
+
+    public List<Student> getStudentsSortedByCredits() {
+
+    return students.stream()
+            .sorted(
+                    Comparator.comparingInt(
+                            Student::getTotalCredits
+                    ).reversed()
+            )
+            .collect(Collectors.toList());
+}
+    public List<Student> getStudentsSortedByGpaThenName() {
+
+    return students.stream()
+            .sorted(
+                    Comparator.comparingDouble(Student::getGpa)
+                            .reversed()
+                            .thenComparing(Student::getName)
+            )
+            .collect(Collectors.toList());
+}
+
+   public Student getTopStudent() {
+
+    return students.stream()
+            .max(Comparator.comparingDouble(Student::getGpa))
+            .orElse(null);
+}
+
+   public Student getLowestStudent() {
+
+    return students.stream()
+            .min(Comparator.comparingDouble(Student::getGpa))
+            .orElse(null);
+}    
+       
+       public int getTotalCreditsInRegistry() {
+
+    return students.stream()
+            .mapToInt(Student::getTotalCredits)
+            .sum();
+}
+
+     public long countStudentsAboveGpa(double gpa) {
+
+    return students.stream()
+            .filter(student -> student.getGpa() > gpa)
+            .count();
+}
 }

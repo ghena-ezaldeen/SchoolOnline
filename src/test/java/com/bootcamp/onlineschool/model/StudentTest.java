@@ -19,9 +19,10 @@ public class StudentTest {
     
     private Student student;
     
+    
     @BeforeEach
     public void setUp() {
-        student = new Student("STU001", "John Doe", "john@school.edu");
+        student = new Student("STU001", "John Doe", "john@school.edu",20);
     }
     
     @Test
@@ -32,6 +33,7 @@ public class StudentTest {
         assertEquals("John Doe", student.getName());
         assertEquals("john@school.edu", student.getEmail());
         assertEquals(0.0, student.getGpa());
+
     }
     
     @Test
@@ -39,8 +41,11 @@ public class StudentTest {
     public void testEmailValidation() {
         assertTrue(student.isValidEmail());
         
-        Student invalidStudent = new Student("STU002", "Jane Doe", "invalid-email");
+        Student invalidStudent = new Student("STU002", "Jane Doe", "invalid-email",20);
         assertFalse(invalidStudent.isValidEmail());
+
+        Student invalidStudent2 = new Student("STU002", "Jane Doe", "jone@gmail.com",20);
+        assertFalse(invalidStudent2.isValidEmail());
     }
     
     @Test
@@ -83,16 +88,126 @@ public class StudentTest {
         assertTrue(result.contains("John Doe"));
         assertTrue(result.contains("john@school.edu"));
         assertTrue(result.contains("3.80"));
+        assertTrue(result.contains("20"));
     }
     
     @Test
     @DisplayName("Should compare students by ID")
     public void testEqualsAndHashCode() {
-        Student student2 = new Student("STU001", "Different Name", "different@school.edu");
-        Student student3 = new Student("STU002", "John Doe", "john@school.edu");
+        Student student2 = new Student("STU001", "Different Name", "different@school.edu",25);
+        Student student3 = new Student("STU002", "John Doe", "john@school.edu25",25);
         
         assertEquals(student, student2);
         assertNotEquals(student, student3);
         assertEquals(student.hashCode(), student2.hashCode());
     }
+
+
+    @Test
+    @DisplayName("Should set and get age correctly")
+    public void testAgeSetterGetter() {
+     student.setAge(16);
+     assertEquals(16, student.getAge());
+
+     student.setAge(50);
+     assertEquals(50, student.getAge());
+
+     student.setAge(100);
+     assertEquals(100, student.getAge());
+    }
+
+    @Test
+    @DisplayName("Should throw exception for invalid age")
+    public void testInvalidAge() {
+     assertThrows(IllegalArgumentException.class,
+            () -> student.setAge(15));
+
+     assertThrows(IllegalArgumentException.class,
+            () -> student.setAge(101));
+
+     assertThrows(IllegalArgumentException.class,
+            () -> student.setAge(-5));
+    }
+
+    @Test
+    public void testEnrollCourse() {
+    Student student = new Student(
+            "STU001",
+            "John Doe",
+            "john@school.edu",
+            20
+    );
+
+    Course course = new Course(
+            "CS101",
+            "Java Programming",
+            3,
+            10
+    );
+
+    student.enrollCourse(course);
+
+    assertEquals(1, student.getEnrolledCourses().size());
+}
+
+    @Test
+    public void testDuplicateCourseEnrollment() {
+    Student student = new Student(
+            "STU001",
+            "John Doe",
+            "john@school.edu",
+            20
+    );
+
+    Course course = new Course(
+            "CS101",
+            "Java Programming",
+            3,
+            3
+    );
+
+    student.enrollCourse(course);
+    student.enrollCourse(course);
+
+    assertEquals(1, student.getEnrolledCourses().size());
+}
+    @Test
+    public void testTotalCredits() {
+    Student student = new Student(
+            "STU001",
+            "John Doe",
+            "john@school.edu",
+            20
+    );
+
+    student.enrollCourse(new Course("CS101", "Java", 3,4));
+    student.enrollCourse(new Course("MATH101", "Math", 4,12));
+
+    assertEquals(7, student.getTotalCredits());
+}
+
+   @Test
+   public void testCalculateGpa() {
+
+    Student student = new Student(
+            "STU001",
+            "John Doe",
+            "john@school.edu",
+            20
+    );
+
+    student.enrollCourse(
+            new Course("CS101", "Java", 3, 90)
+    );
+
+    student.enrollCourse(
+            new Course("MATH101", "Math", 4, 80)
+    );
+
+    double gpa = student.calculateGpa();
+
+    assertEquals(84.28, gpa, 0.01);
+}
+     
+   
 }

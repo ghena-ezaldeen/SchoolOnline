@@ -28,9 +28,9 @@ public class StudentRegistryTest {
     @BeforeEach
     public void setUp() {
         registry = new StudentRegistry();
-        student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8);
-        student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5);
-        student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9);
+        student1 = new Student("STU001", "Alice Johnson", "alice@school.edu", 3.8,20);
+        student2 = new Student("STU002", "Bob Smith", "bob@school.edu", 3.5,21);
+        student3 = new Student("STU003", "Charlie Brown", "charlie@school.edu", 3.9,30);
     }
     
     @Test
@@ -52,7 +52,7 @@ public class StudentRegistryTest {
     @Test
     @DisplayName("Should throw exception when adding student with invalid email")
     public void testAddStudentWithInvalidEmail() {
-        Student invalidStudent = new Student("STU004", "Invalid", "invalid-email");
+        Student invalidStudent = new Student("STU004", "Invalid", "invalid-email",20);
         assertThrows(IllegalArgumentException.class, () -> registry.addStudent(invalidStudent));
     }
     
@@ -84,6 +84,31 @@ public class StudentRegistryTest {
         List<Student> allResults = registry.findStudentsByName("a");
         assertEquals(2, allResults.size()); // Alice and Charlie
     }
+
+    @Test
+    @DisplayName("Should find student by email")
+    public void testFindStudentByEmail() {
+
+    registry.addStudent(student1);
+    registry.addStudent(student2);
+
+    Student found =
+            registry.findStudentByEmail("alice@school.edu");
+
+    assertNotNull(found);
+    assertEquals("Alice Johnson", found.getName());
+}
+   @Test
+   @DisplayName("Should return null for non existing email")
+   public void testFindStudentByEmailNotFound() {
+
+    registry.addStudent(student1);
+
+    Student found =
+            registry.findStudentByEmail("unknown@school.edu");
+
+    assertNull(found);
+}
     
     @Test
     @DisplayName("Should remove student from registry")
@@ -169,4 +194,108 @@ public class StudentRegistryTest {
         registry.clear();
         assertEquals(0, registry.getStudentCount());
     }
+
+     
+     @Test
+ public void testFindStudentsByAge() {
+
+    registry.addStudent(student1);
+registry.addStudent(student2);
+registry.addStudent(student3); 
+    List<Student> result =
+            registry.findStudentsByAge(20);
+
+    assertEquals(1, result.size());
+    assertEquals("Alice Johnson", result.get(0).getName());
+}
+
+  @Test
+ public void testFindStudentsByGpaRange() {
+    registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+    List<Student> result =
+            registry.findStudentsByGpaRange(3.0, 4.0);
+
+    assertEquals(3, result.size());
+}
+   @Test
+ public void testFindStudentsByNamePrefix() {
+
+    registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+
+    List<Student> result =
+            registry.findStudentsByNamePrefix("Al");
+
+    assertEquals(1, result.size());
+    assertEquals("Alice Johnson", result.get(0).getName());
+}
+    
+    @Test
+public void testSortByAge() {
+    registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+
+    List<Student> sorted =
+            registry.getStudentsSortedByAge();
+
+    assertEquals(20, sorted.get(0).getAge());
+    assertEquals(21, sorted.get(1).getAge());
+    assertEquals(30, sorted.get(2).getAge());
+}
+    
+    
+  @Test
+public void testSortByGpaThenName() {
+
+registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+    List<Student> sorted =
+            registry.getStudentsSortedByGpaThenName();
+
+    assertEquals("Charlie Brown",
+            sorted.get(0).getName());
+} 
+
+       @Test
+public void testGetTopStudent() {
+     registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+
+    Student top = registry.getTopStudent();
+
+    assertNotNull(top);
+    assertEquals("Charlie Brown", top.getName());
+}
+
+    @Test
+public void testGetLowestStudent() {
+
+ registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+
+    Student lowest = registry.getLowestStudent();
+
+    assertNotNull(lowest);
+    assertEquals("Bob Smith", lowest.getName());
+}
+   
+    
+    @Test
+public void testCountStudentsAboveGpa() {
+   registry.addStudent(student1);
+    registry.addStudent(student2);
+    registry.addStudent(student3);
+    
+    long count = registry.countStudentsAboveGpa(3.7);
+
+    assertEquals(2, count);
+}
+
 }
